@@ -40,8 +40,8 @@ jobs:
           [properties]
           needs_exe_wrapper = true
           [built-in options]
-          c_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK','-DVK_USE_PLATFORM_IOS_MVK']
-          cpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK','-DVK_USE_PLATFORM_IOS_MVK']
+          c_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK','-DVK_USE_PLATFORM_IOS_MVK','-DVK_USE_PLATFORM_METAL_EXT']
+          cpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK','-DVK_USE_PLATFORM_IOS_MVK','-DVK_USE_PLATFORM_METAL_EXT']
           objc_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
           objcpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
           c_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
