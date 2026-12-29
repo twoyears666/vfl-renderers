@@ -51,7 +51,7 @@ jobs:
           INI
           meson setup mesa/build-ios mesa \
             --cross-file ios.ini \
-            -Dgallium-drivers=zink -Dvulkan-drivers=[] \
+            -Dgallium-drivers=zink,softpipe -Dvulkan-drivers=[] \
             -Dosmesa=true -Dllvm=disabled \
             -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dplatforms=[] \
             -Dshared-glapi=disabled -Dvideo-codecs=[] -Dbuild-tests=false -Dtools=[] \
