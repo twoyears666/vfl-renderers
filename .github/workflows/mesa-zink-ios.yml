@@ -10,13 +10,15 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install build tools
-        run: brew install meson ninja pkg-config
+        run: |
+          python3 -m pip install --user --quiet meson ninja
+          echo "$HOME/Library/Python/$(python3 -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor}")')/bin" >> "$GITHUB_PATH"
 
       - name: Fetch Mesa (MIT)
         run: git clone --depth 1 --branch mesa-25.0.7 https://gitlab.freedesktop.org/mesa/mesa.git mesa
 
-      - name: Fetch Vulkan headers
-        run: git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git vulkan-headers
+      - name: Fetch MoltenVK (headers)
+        run: git clone --depth 1 https://github.com/KhronosGroup/MoltenVK.git MoltenVK
 
       - name: Configure (iOS arm64 cross, zink + EGL surfaceless)
         run: |
@@ -42,9 +44,9 @@ jobs:
           INI
           meson setup mesa/build-ios mesa \
             --cross-file ios.ini \
-            -Dplatforms=surfaceless -Degl=enabled -Dgallium-drivers=zink \
+            -Dplatforms=macos -Degl=enabled -Dgallium-drivers=zink \
             -Dvulkan-drivers= -Dglx=disabled -Dgbm=disabled -Dtools= \
-            -Dbuildtype=release -Dmoltenvk-dir="$PWD/vulkan-headers"
+            -Dbuildtype=release -Dmoltenvk-dir="$PWD/MoltenVK"
 
       - name: Build
         run: ninja -C mesa/build-ios -j$(sysctl -n hw.ncpu)
