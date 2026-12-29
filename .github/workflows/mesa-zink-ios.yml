@@ -28,6 +28,8 @@ jobs:
           [binaries]
           c = 'clang'
           cpp = 'clang++'
+          objc = 'clang'
+          objcpp = 'clang++'
           ar = 'ar'
           strip = 'strip'
           [host_machine]
@@ -40,8 +42,12 @@ jobs:
           [built-in options]
           c_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
           cpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objc_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objcpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
           c_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
           cpp_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objc_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objcpp_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
           INI
           meson setup mesa/build-ios mesa \
             --cross-file ios.ini \
