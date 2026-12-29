@@ -12,7 +12,7 @@ jobs:
       - name: Install build tools
         run: |
           /usr/bin/python3 -m venv "$HOME/mgl-venv"
-          "$HOME/mgl-venv/bin/pip" install --quiet meson ninja mako
+          "$HOME/mgl-venv/bin/pip" install --quiet meson ninja mako pyyaml
           echo "$HOME/mgl-venv/bin" >> "$GITHUB_PATH"
 
       - name: Fetch Mesa (MIT)
