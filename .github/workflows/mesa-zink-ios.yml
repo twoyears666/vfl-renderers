@@ -25,7 +25,14 @@ jobs:
         run: |
           # Mesa 上游要求 EGL 必须有 DRI；darwin 的 DRI 平台是 'apple' 但 with_dri 只在
           # system_has_kms_drm 时置位。允许 darwin 走 DRI(apple) 路径即可构建 EGL+zink。
-          sed -i "s/if with_gallium and system_has_kms_drm/if with_gallium and (system_has_kms_drm or host_machine.system() == 'darwin')/" mesa/meson.build
+          python3 - <<'PY'
+          p = 'mesa/meson.build'
+          s = open(p).read()
+          old = 'if with_gallium and system_has_kms_drm'
+          new = "if with_gallium and (system_has_kms_drm or host_machine.system() == 'darwin')"
+          assert old in s
+          open(p, 'w').write(s.replace(old, new, 1))
+          PY
           grep -n "with_gallium and (system_has_kms_drm" mesa/meson.build
 
       - name: Configure (iOS arm64 cross, zink + EGL surfaceless)
