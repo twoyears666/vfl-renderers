@@ -1,7 +1,0 @@
-{
-  "name": "Mesa Zink (OpenGL)",
-  "file": "libEGL.dylib",
-  "source_api": "opengl",
-  "converter": "moltenvk",
-  "target_api": "metal"
-}
