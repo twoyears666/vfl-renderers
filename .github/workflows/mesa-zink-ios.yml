@@ -11,8 +11,9 @@ jobs:
 
       - name: Install build tools
         run: |
-          python3 -m pip install --user --quiet meson ninja
-          echo "$HOME/Library/Python/$(python3 -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor}")')/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$HOME/mgl-venv"
+          "$HOME/mgl-venv/bin/pip" install --quiet meson ninja
+          echo "$HOME/mgl-venv/bin" >> "$GITHUB_PATH"
 
       - name: Fetch Mesa (MIT)
         run: git clone --depth 1 --branch mesa-25.0.7 https://gitlab.freedesktop.org/mesa/mesa.git mesa
