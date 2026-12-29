@@ -1,0 +1,74 @@
+name: mesa-zink-ios
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          /usr/bin/python3 -m venv "$HOME/mgl-venv"
+          "$HOME/mgl-venv/bin/pip" install --quiet meson ninja mako pyyaml
+          echo "$HOME/mgl-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mesa (MIT)
+        run: git clone --depth 1 --branch mesa-25.0.7 https://gitlab.freedesktop.org/mesa/mesa.git mesa
+
+      - name: Fetch MoltenVK (headers)
+        run: git clone --depth 1 https://github.com/KhronosGroup/MoltenVK.git MoltenVK
+
+      - name: Configure (iOS arm64 cross, zink + OSMesa)
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          cat > ios.ini <<INI
+          [binaries]
+          c = 'clang'
+          cpp = 'clang++'
+          objc = 'clang'
+          objcpp = 'clang++'
+          ar = 'ar'
+          strip = 'strip'
+          [host_machine]
+          system = 'darwin'
+          cpu_family = 'aarch64'
+          cpu = 'arm64'
+          endian = 'little'
+          [properties]
+          needs_exe_wrapper = true
+          [built-in options]
+          c_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK','-DVK_USE_PLATFORM_IOS_MVK']
+          cpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK','-DVK_USE_PLATFORM_IOS_MVK']
+          objc_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objcpp_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          c_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          cpp_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objc_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          objcpp_link_args = ['-target','arm64-apple-ios15.0','-isysroot','$SDK']
+          INI
+          meson setup mesa/build-ios mesa \
+            --cross-file ios.ini \
+            -Dgallium-drivers=zink -Dvulkan-drivers=[] \
+            -Dosmesa=true -Dllvm=disabled \
+            -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dplatforms=[] \
+            -Dshared-glapi=disabled -Dvideo-codecs=[] -Dbuild-tests=false -Dtools=[] \
+            -Dbuildtype=release -Dmoltenvk-dir="$PWD/MoltenVK"
+
+      - name: Build
+        run: ninja -C mesa/build-ios -j$(sysctl -n hw.ncpu)
+
+      - name: Package
+        run: |
+          mkdir -p out/mesa-zink
+          find mesa/build-ios -name '*.dylib' -exec cp -a {} out/mesa-zink/ \;
+          printf '{\n  "name": "Mesa Zink (OpenGL)",\n  "file": "libOSMesa.8.dylib",\n  "source_api": "opengl",\n  "converter": "moltenvk",\n  "target_api": "metal"\n}\n' > out/mesa-zink/renderer.json
+          tar -czf mesa-zink-ios.tar.gz -C out .
+          ls -lh mesa-zink-ios.tar.gz out/mesa-zink
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesa-zink-ios
+          path: mesa-zink-ios.tar.gz
