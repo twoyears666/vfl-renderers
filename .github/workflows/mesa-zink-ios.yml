@@ -52,7 +52,7 @@ jobs:
           meson setup mesa/build-ios mesa \
             --cross-file ios.ini \
             -Dplatforms=macos -Degl=enabled -Dgallium-drivers=zink \
-            -Dvulkan-drivers= -Dglx=disabled -Dgbm=disabled -Dtools= \
+            -Dvulkan-drivers= -Dglx=dri -Dgbm=disabled -Dtools= \
             -Dbuildtype=release -Dmoltenvk-dir="$PWD/MoltenVK"
 
       - name: Build
